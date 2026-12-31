@@ -1,3 +1,7 @@
+<?php
+session_start();
+$_SESSION['token'] ??= bin2hex(random_bytes(32));
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,9 +14,18 @@
   <header>
     <h1>Campus Lost and Found</h1>
     <nav>
-      <a href="report.php">Report an item</a>
-      <a href="login.php">Log in</a>
-    </nav>
+  <a href="report.php">Report an item</a>
+  <?php if (isset($_SESSION['user_id'])): ?>
+    <span style="color:white">Hi, <?= htmlspecialchars($_SESSION['name']) ?></span>
+    <form method="post" action="logout.php">
+      <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
+      <button type="submit">Log out</button>
+    </form>
+  <?php else: ?>
+    <a href="register.php">Register</a>
+    <a href="login.php">Log in</a>
+  <?php endif; ?>
+</nav>
   </header>
 
   <main>
