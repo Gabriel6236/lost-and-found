@@ -1,6 +1,23 @@
 <?php
 session_start();
 $_SESSION['token'] ??= bin2hex(random_bytes(32));
+$q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$type = $_GET['type'] ?? '';
+if (!in_array($type, ['lost', 'found'], true)) {
+    $type = '';
+}
+
+require 'php/db.php';
+$like = '%' . addcslashes($q, '%_\\') . '%';
+$stmt = $db->prepare("SELECT type, title, category, location, event_date, photo
+    FROM items
+    WHERE status = 'open'
+      AND (title LIKE ? OR description LIKE ? OR location LIKE ?)
+      AND (? = '' OR type = ?)
+    ORDER BY id DESC LIMIT 30");
+$stmt->bind_param('sssss', $like, $like, $like, $type, $type);
+$stmt->execute();
+$items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,6 +33,7 @@ $_SESSION['token'] ??= bin2hex(random_bytes(32));
     <nav>
   <a href="report.php">Report an item</a>
   <?php if (isset($_SESSION['user_id'])): ?>
+
     <span style="color:white">Hi, <?= htmlspecialchars($_SESSION['name']) ?></span>
     <form method="post" action="logout.php">
       <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
@@ -35,10 +53,30 @@ $_SESSION['token'] ??= bin2hex(random_bytes(32));
       <button type="submit">Search</button>
     </form>
 
-    <section>
-      <h2>Recent items</h2>
-      <p>No items yet.</p>
-    </section>
+   <section>
+  <h2>Recent items</h2>
+  <p>
+    <a href="index.php">All</a> |
+    <a href="index.php?type=lost">Lost</a> |
+    <a href="index.php?type=found">Found</a>
+  </p>
+  <?php if (!$items): ?>
+    <p>No items found.</p>
+  <?php endif; ?>
+  <div class="cards">
+    <?php foreach ($items as $item): ?>
+      <article class="card">
+        <?php if ($item['photo']): ?>
+          <img src="uploads/<?= htmlspecialchars($item['photo']) ?>"
+               alt="Photo of <?= htmlspecialchars($item['title']) ?>">
+        <?php endif; ?>
+        <h3><?= htmlspecialchars($item['title']) ?></h3>
+        <p><strong><?= ucfirst($item['type']) ?></strong> · <?= htmlspecialchars($item['category']) ?></p>
+        <p><?= htmlspecialchars($item['location']) ?>, <?= htmlspecialchars($item['event_date']) ?></p>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
   </main>
 
   <footer>
