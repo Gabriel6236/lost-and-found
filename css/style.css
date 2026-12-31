@@ -94,3 +94,4 @@ footer {
   gap: 0.5rem;
   max-width: 400px;
 }
+select, textarea { font: inherit; padding: 0.5rem; }
