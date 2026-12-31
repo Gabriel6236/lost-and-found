@@ -9,7 +9,7 @@ if (!in_array($type, ['lost', 'found'], true)) {
 
 require 'php/db.php';
 $like = '%' . addcslashes($q, '%_\\') . '%';
-$stmt = $db->prepare("SELECT type, title, category, location, event_date, photo
+$stmt = $db->prepare("SELECT id, type, title, category, location, event_date, photo
     FROM items
     WHERE status = 'open'
       AND (title LIKE ? OR description LIKE ? OR location LIKE ?)
@@ -70,7 +70,7 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
           <img src="uploads/<?= htmlspecialchars($item['photo']) ?>"
                alt="Photo of <?= htmlspecialchars($item['title']) ?>">
         <?php endif; ?>
-        <h3><?= htmlspecialchars($item['title']) ?></h3>
+        <h3><a href="item.php?id=<?= $item['id'] ?>"><?= htmlspecialchars($item['title']) ?></a></h3>
         <p><strong><?= ucfirst($item['type']) ?></strong> · <?= htmlspecialchars($item['category']) ?></p>
         <p><?= htmlspecialchars($item['location']) ?>, <?= htmlspecialchars($item['event_date']) ?></p>
       </article>
