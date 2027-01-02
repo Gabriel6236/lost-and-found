@@ -79,6 +79,7 @@ function button($action, $id, $label) { ?>
             <?php endif; ?>
           <?php endif; ?>
         <?php endforeach; ?>
+        <p><a href="edit.php?id=<?= $item['id'] ?>">Edit</a></p>
         <?php if ($item['status'] === 'open') button('returned', $item['id'], 'Mark returned'); ?>
         <?php button('delete', $item['id'], 'Delete'); ?>
       </article>
