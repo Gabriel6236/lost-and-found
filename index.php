@@ -35,6 +35,7 @@ $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
   <?php if (isset($_SESSION['user_id'])): ?>
 
     <span style="color:white">Hi, <?= htmlspecialchars($_SESSION['name']) ?></span>
+    <a href="my-posts.php">My posts</a>
     <form method="post" action="logout.php">
       <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
       <button type="submit">Log out</button>

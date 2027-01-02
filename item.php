@@ -68,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $canClaim) {
         <input type="hidden" name="token" value="<?= $_SESSION['token'] ?>">
         <label for="message">Message to the person who posted this</label>
         <textarea id="message" name="message" rows="4" maxlength="1000" required></textarea>
+        <p>If your claim is accepted, the poster will see your email.</p>
         <button type="submit">Send</button>
       </form>
     <?php elseif (!$userId): ?>
